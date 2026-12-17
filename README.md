@@ -4,6 +4,8 @@ A speculative photonic computing architecture, investigated with explicit hypoth
 simulator, fair benchmarks and documented negative results. **Everything here is simulation and analysis; no optical
 hardware was built or measured.**
 
+**Live dashboard:** https://y3dh.github.io/aion-p/ (GitHub Pages, built from `dashboard/index.html`)
+
 ## Deliverables
 | Deliverable | File |
 |---|---|
