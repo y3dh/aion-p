@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AION-P research dashboard</title>
+<meta name="claude:search" content="Research dashboard for AION-P, a simulated photonic processor with adaptive optical couplings, benchmarked on graph bisection. It shows an animated four-node optical network, amplitude, phase and coupling traces, and benchmark comparisons of fixed, adaptive and rewritable-topology networks against CPU baselines. Dark scientific dashboard, similar to a lab notebook or results report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1215;--panel:#141b20;--ink:#e8edf0;--ink2:#9eabb4;--rule:#25313a;--grid:#1f2930;
+--A:#338ced;--B:#e76624;--C:#00a888;--Br:#d28e05;--Ab:#e24d8b;--Ap:#0aac23;--Bs:#9887ef;--D:#c9d1d6;--pos:#338ced;--neg:#eb6263}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,50px);max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+h3{font-size:17px;font-weight:500}
+p{margin:.4em 0;max-width:70ch}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--ink2);font-size:17px;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2px;margin-top:26px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.fig{background:var(--bg);padding:16px 18px}
+.fig b{display:block;font:600 clamp(28px,3.4vw,40px)/1 "Space Grotesk",sans-serif}
+.fig span{color:var(--ink2);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:28px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.card h3{margin-bottom:6px}
+.note{color:var(--ink2);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{font:500 15px Inter,sans-serif;color:var(--ink);background:#1c252c;border:1px solid #33414c;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:#24313a;border-color:var(--ink2)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+input[type=range]{flex:1 1 180px;accent-color:#e8edf0;min-height:44px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--ink2);font:12px Inter,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:fixed;pointer-events:none;background:#0a0f12;border:1px solid #3a4853;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;z-index:9;display:none;max-width:280px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--ink2);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.alt{background:#10171b}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.verdict div{border-left:3px solid var(--rule);padding:4px 0 4px 14px}
+.verdict div.neg{border-color:var(--neg)}.verdict div.pos{border-color:var(--pos)}.verdict div.mix{border-color:#9eabb4}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;font-size:15px;padding-block:12px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink2);text-decoration:none}nav a:hover{color:var(--ink)}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1 id="title">__HEADLINE__</h1>
+<p class="lede">__LEDE__</p>
+<div class="figs" id="figs"></div>
+<div class="hero">
+  <div class="card" id="net-card">
+    <h3>Four-node optical network</h3>
+    <p class="note">Node colour shows the measured phase (blue 0, red π); node size shows |a| relative to that run's peak. Line width shows the coupling strength. Solid lines attract (in phase), dashed lines repel. A faded line is switched off.</p>
+    <div class="ctl" role="group" aria-label="Network variant">
+      <button id="mA" aria-pressed="true">A fixed</button><button id="mB" aria-pressed="false">B adaptive</button><button id="mC" aria-pressed="false">C rewritable</button>
+    </div>
+    <svg id="net" viewBox="0 0 360 300" aria-label="Network diagram"></svg>
+    <div class="ctl"><button id="play" aria-pressed="false">Play</button><input id="time" type="range" min="0" max="100" value="100" aria-label="Simulation time"><span id="tlabel" class="note"></span></div>
+    <p class="note" id="readout"></p>
+  </div>
+  <div class="card" id="signals">
+    <h3>Signal evolution</h3>
+    <p class="note">In-phase quadrature Re a<sub>i</sub>. The pump ramps up until the nodes bifurcate to ±; the sign is the spin that the homodyne readout measures.</p>
+    <div class="legend" id="nodeleg"></div>
+    <svg id="sig" height="200"></svg>
+    <h3 style="margin-top:12px">Coupling strengths (1+β<sub>ij</sub>)·m<sub>ij</sub></h3>
+    <svg id="cpl" height="150"></svg>
+    <h3 style="margin-top:12px">Phase arg a<sub>i</sub> (rad; 0 and π ≈ 3.14 are the two spin states)</h3>
+    <svg id="phs" height="130"></svg>
+  </div>
+</div>
+</div>
+</header>
+
+<div class="band" style="padding-block:0"><div class="wrap"><nav class="scroll"><a href="#bench">Benchmarks</a><a href="#noise">Noise</a><a href="#over">Reconfiguration overhead</a><a href="#energy">Energy and time</a><a href="#tuning">Tuning</a><a href="#verdict">Verdict</a></nav></div></div>
+
+<section class="band" id="bench"><div class="wrap">
+<h2>__BENCH_H__</h2>
+<p class="note">__BENCH_P__</p>
+<div class="grid2">
+ <div class="card"><h3>Probability of reaching the exact optimum</h3><div class="legend" id="leg1"></div><svg id="ch-succ" height="290"></svg></div>
+ <div class="card"><h3>Median time to 99% confidence (s, log scale)</h3><div class="legend" id="leg2"></div><svg id="ch-tts" height="290"></svg>
+ <p class="note">Photonic: modelled run time on a TFLN platform (Q = 10⁶, 100 ns feedback loop). CPU: measured wall time of unoptimised Python on this machine, which overstates CPU time.</p></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>Per-size results</h3><div class="scroll"><table class="stack" id="tbl-scale"></table></div></div>
+</div></section>
+
+<section class="band alt" id="noise"><div class="wrap">
+<h2>__NOISE_H__</h2>
+<p class="note">Mean success at N = <span id="nN"></span> over 4 graphs × 64 restarts, sweeping one imperfection at a time from the tuned operating point.</p>
+<div class="legend" id="leg3"></div>
+<div class="grid3" id="noisegrid"></div>
+</div></section>
+
+<section class="band" id="over"><div class="wrap">
+<h2>__OVER_H__</h2>
+<div class="grid3">
+ <div class="card"><h3>B: feedback period</h3><svg id="ov1" height="200"></svg><p class="note">Photon lifetimes between measure → update steps.</p></div>
+ <div class="card"><h3>C: switch settling time</h3><svg id="ov2" height="200"></svg><p class="note">A link is dead while it settles after being switched in.</p></div>
+ <div class="card"><h3>Coupler budget</h3><div class="legend" id="leg4"></div><svg id="ov3" height="200"></svg><p class="note">Fraction of the N(N−1)/2 pairs that have a physical coupler.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="energy"><div class="wrap">
+<h2>__ENERGY_H__</h2>
+<p class="note">N = 20 instance. Run times exclude loading the couplings onto the chip, which takes about 10–100 µs to settle on thermo-optic Si/SiN. Every hardware number is a stated assumption from <code>aionp/energy.py</code>, not a measurement. Run time is max(optical time, feedback steps × max(actuator, loop latency)).</p>
+<div class="scroll"><table class="stack" id="tbl-plat"></table></div>
+</div></section>
+
+<section class="band" id="tuning"><div class="wrap">
+<h2>Every method was tuned on the same held-out graphs</h2>
+<p class="note">Three N = 20 tuning graphs, which are not used in the benchmarks. The best score on the grid was selected per method. The A and B ranges were widened when their best value sat on the edge of the grid.</p>
+<div class="scroll"><table class="stack" id="tbl-tune"></table></div>
+</div></section>
+
+<section class="band alt" id="verdict"><div class="wrap">
+<h2>Answer to the central question</h2>
+<div class="verdict" id="vd">__VERDICT__</div>
+<p class="note" style="margin-top:18px">Everything on this page is numerical simulation of a reduced coupled-mode model, generated by <code>run_experiments.py</code> and <code>run_supplementary.py</code> on __DATE__. No optical hardware was built or measured.</p>
+</div></section>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = {A:"--A",B:"--B",C:"--C",B_random:"--Br",A_budget:"--Ab",A_peak:"--Ap",B_strong:"--Bs",SA:"--D",KL:"--D",exact:"--D",spectral:"--D"};
+const LAB = {A:"A fixed",B:"B adaptive",C:"C adaptive + rewritable",B_random:"B with random feedback (control)",A_budget:"A on half the couplers",A_peak:"A at B's peak coupling",B_strong:"B with strong coupling",SA:"D simulated annealing",KL:"D Kernighan–Lin",spectral:"D spectral",exact:"D exact enumeration"};
+const DASH = {SA:"6 4",KL:"2 4",spectral:"1 3",exact:"8 3"};
+const NODEC = ["#338ced","#e76624","#00a888","#d28e05"];
+const tip = $("tip");
+const fmt = (v, d=2) => v == null || !isFinite(v) ? "—" : (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-2 && v !== 0)) ? v.toExponential(1) : (+v).toFixed(d);
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+const legend = (el, keys) => { el.innerHTML = keys.map(k => `<span><i style="background:var(${COL[k]})${DASH[k]?";opacity:.7":""}"></i>${esc(LAB[k])}</span>`).join(""); };
+
+function showTip(e, html){ tip.innerHTML = html; tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+const hideTip = () => tip.style.display = "none";
+
+/* generic line chart: series [{key,label,color,dash,x[],y[]}] */
+function line(svg, series, o = {}){
+  const draw = () => {
+    const W = svg.clientWidth || 300, H = +svg.getAttribute("height"), m = {l:46, r:12, t:8, b:30};
+    const xs = series.flatMap(s => s.x), ys = series.flatMap(s => s.y).filter(v => v != null && isFinite(v) && (!o.log || v > 0));
+    if (!ys.length) { svg.innerHTML = ""; return; }
+    const x0 = o.xd ? o.xd[0] : Math.min(...xs), x1 = o.xd ? o.xd[1] : Math.max(...xs);
+    let y0 = o.yd ? o.yd[0] : Math.min(...ys), y1 = o.yd ? o.yd[1] : Math.max(...ys);
+    if (o.log) { y0 = Math.log10(y0); y1 = Math.log10(y1); y0 = Math.floor(y0); y1 = Math.ceil(y1); }
+    if (y0 === y1) { y0 -= 1; y1 += 1; }
+    const xl = o.xlog ? v => Math.log10(v) : v => v;
+    const X = v => m.l + (xl(v) - xl(x0)) / ((xl(x1) - xl(x0)) || 1) * (W - m.l - m.r);
+    const Y = v => { const u = o.log ? Math.log10(v) : v; return H - m.b - (u - y0) / (y1 - y0) * (H - m.t - m.b); };
+    let g = "";
+    const yt = o.log ? d3range(y0, y1).map(k => 10 ** k) : ticks(y0, y1, 4);
+    yt.forEach(v => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${o.log ? "1e" + Math.round(Math.log10(v)) : fmtT(v)}</text>`; });
+    const xt = o.xt || ticks(x0, x1, 5);
+    xt.forEach(v => { g += `<text x="${X(v)}" y="${H - 10}" text-anchor="middle">${o.xlab ? o.xlab(v) : fmtT(v)}</text>`; });
+    if (o.xname) g += `<text x="${W - m.r}" y="${H - 10}" text-anchor="end" style="fill:var(--ink2);opacity:.8"></text>`;
+    series.forEach(s => {
+      const pts = s.x.map((xv, i) => [xv, s.y[i]]).filter(p => p[1] != null && isFinite(p[1]) && (!o.log || p[1] > 0));
+      const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+      g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (o.dots) pts.forEach(p => g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="2"/>`);
+    });
+    if (o.cursor != null) g += `<line x1="${X(o.cursor)}" x2="${X(o.cursor)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" stroke-opacity=".5"/>`;
+    g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink2)" stroke-dasharray="3 3" style="display:none"/>`;
+    g += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" class="hit"/>`;
+    svg.innerHTML = g;
+    const hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh");
+    const allx = [...new Set(xs)].sort((a, b) => a - b);
+    hit.onpointermove = e => {
+      const r = svg.getBoundingClientRect(), px = e.clientX - r.left;
+      let best = allx[0]; allx.forEach(v => { if (Math.abs(X(v) - px) < Math.abs(X(best) - px)) best = v; });
+      xh.style.display = ""; xh.setAttribute("x1", X(best)); xh.setAttribute("x2", X(best));
+      const rows = series.map(s => { const i = s.x.indexOf(best); const v = i < 0 ? null : s.y[i];
+        return v == null ? "" : `<div><i style="display:inline-block;width:10px;height:3px;background:${s.color};margin-right:6px;vertical-align:middle"></i>${esc(s.label)}: <b>${o.fmt ? o.fmt(v) : fmt(v)}</b></div>`; }).join("");
+      showTip(e, `<div style="color:var(--ink2)">${esc(o.xname || "x")} = ${o.xlab ? o.xlab(best) : fmtT(best)}</div>${rows}`);
+    };
+    hit.onpointerleave = () => { xh.style.display = "none"; hideTip(); };
+  };
+  svg._draw = draw; draw();
+  if (!svg._ro) { svg._ro = new ResizeObserver(() => svg._draw()); svg._ro.observe(svg); }
+}
+function ticks(a, b, n){ const s = (b - a) / n, p = 10 ** Math.floor(Math.log10(s || 1)), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= s) || s;
+  const out = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(+v.toFixed(10)); return out; }
+const d3range = (a, b) => { const r = []; for (let k = a; k <= b; k++) r.push(k); return r; };
+const fmtT = v => Math.abs(v) >= 1000 ? v.toExponential(0) : +v.toFixed(2);
+
+/* ---------- headline figures ---------- */
+const S = D.scaling, sizes = S.sizes, Nmax = sizes[sizes.length - 1];
+const meanAt = (N, m, cpu) => { const r = S.instances.filter(i => i.N === N).map(i => cpu ? i.cpu[m].success : i.photonic[m]?.success).filter(v => v != null); return r.reduce((a, b) => a + b, 0) / r.length; };
+const has = m => m in S.instances[0].photonic;
+const F = [
+  [pct(meanAt(Nmax, "A")), `A fixed (tuned), N = ${Nmax}`],
+  [pct(meanAt(Nmax, "B")), `B adaptive, N = ${Nmax}`],
+  has("A_peak") ? [pct(meanAt(Nmax, "A_peak")), `A at B's peak coupling, N = ${Nmax}`] : null,
+  [pct(meanAt(Nmax, "C")), `C on half the couplers, N = ${Nmax}`],
+  [pct(meanAt(Nmax, "SA", true)), `D simulated annealing, N = ${Nmax}`],
+].filter(Boolean);
+$("figs").innerHTML = F.map(f => `<div class="fig"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+
+/* ---------- four-node animation ---------- */
+const demo = D.demo4; let M = "A", frame = null, timer = null;
+const pos = [[90, 70], [270, 70], [270, 230], [90, 230]];
+$("nodeleg").innerHTML = [0, 1, 2, 3].map(i => `<span><i style="background:${NODEC[i]}"></i>node ${i}</span>`).join("");
+function drawNet(){
+  const r = demo.runs[M], n = r.t.length, k = frame == null ? n - 1 : frame;
+  const re = r.re[k], im = r.im[k], beta = r.beta[k], mask = r.mask[k], J = demo.J, W = demo.W;
+  const amax = r._amax || (r._amax = Math.max(...r.re.flatMap((a, n2) => a.map((v, i) => Math.hypot(v, r.im[n2][i])))));
+  let g = "";
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+    const s = (1 + beta[i][j]) * mask[i][j], att = J[i][j] > 0;
+    const w = 1 + 2.2 * Math.abs(J[i][j]) / 3 * Math.max(s, 0.25);
+    const [x1, y1] = pos[i], [x2, y2] = pos[j];
+    g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${att ? "#c9d1d6" : "#7d8b95"}" stroke-width="${w.toFixed(1)}" ${att ? "" : 'stroke-dasharray="6 5"'} opacity="${mask[i][j] ? 0.9 : 0.15}"/>`;
+    const diag = (i === 0 && j === 2) || (i === 1 && j === 3), f = diag ? 0.28 : 0.5;
+    const mx = x1 + (x2 - x1) * f + (diag ? 0 : (x1 === x2 ? -22 : 0)), my = y1 + (y2 - y1) * f + (diag ? 16 : (y1 === y2 ? -8 : 4));
+    g += `<text x="${mx}" y="${my}" text-anchor="middle" style="font-size:11px">${W[i][j] ? "w" + W[i][j] + " " : ""}×${s.toFixed(2)}</text>`;
+  }
+  for (let i = 0; i < 4; i++) {
+    const amp = Math.hypot(re[i], im[i]), rel = amp / (amax || 1), rr = 12 + 26 * rel;
+    g += `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${rr.toFixed(1)}" fill="${re[i] >= 0 ? "var(--pos)" : "var(--neg)"}" fill-opacity="${(0.35 + 0.65 * rel).toFixed(2)}" stroke="${NODEC[i]}" stroke-width="3"/>`;
+    g += `<text x="${pos[i][0]}" y="${pos[i][1] + 4}" text-anchor="middle" style="fill:#fff;font-weight:600">${i}</text>`;
+    g += `<text x="${pos[i][0]}" y="${pos[i][1] + (i < 2 ? -rr - 8 : rr + 16)}" text-anchor="middle">|a|=${amp.toFixed(2)}</text>`;
+  }
+  $("net").innerHTML = g;
+  $("tlabel").textContent = `t = ${r.t[k].toFixed(1)} τ · pump ${r.p[k].toFixed(2)}`;
+  const sp = re.map(v => v >= 0 ? 1 : -1), cut = (() => { let c = 0; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (sp[i] !== sp[j]) c += W[i][j]; return c; })();
+  const bal = sp.reduce((a, b) => a + b, 0) === 0;
+  const st = r.stats;
+  $("readout").innerHTML = `Readout now: spins [${sp.map(v => v > 0 ? "+" : "−").join(" ")}], ${bal ? "balanced" : "unbalanced"}, cut = ${cut} (optimum ${demo.opt_cut}). Over ${D.meta.batch} restarts this variant reached the optimum in <b>${pct(st.success)}</b> of runs.`;
+  const tt = r.t[k];
+  const ns = [0, 1, 2, 3].map(i => ({label: "node " + i, color: NODEC[i], x: r.t, y: r.re.map(a => a[i])}));
+  line($("sig"), ns, {cursor: tt, xname: "t (τ)"});
+  const pairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]], pc = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#9887ef"];
+  line($("cpl"), pairs.map(([i, j], q) => ({label: `link ${i}–${j}`, color: pc[q], x: r.t, y: r.beta.map((b, n2) => (1 + b[i][j]) * r.mask[n2][i][j])})), {cursor: tt, xname: "t (τ)"});
+  line($("phs"), [0, 1, 2, 3].map(i => ({label: "node " + i, color: NODEC[i], x: r.t, y: r.re.map((a, n2) => { let f = Math.atan2(r.im[n2][i], a[i]); if (f < -Math.PI / 2) f += 2 * Math.PI; return f; })})), {cursor: tt, xname: "t (τ)", yd: [-1.6, 4.7]});
+}
+const slider = $("time");
+slider.oninput = () => { const n = demo.runs[M].t.length; frame = Math.round(slider.value / 100 * (n - 1)); drawNet(); };
+["A", "B", "C"].forEach(k => $("m" + k).onclick = () => { M = k; ["A", "B", "C"].forEach(q => $("m" + q).setAttribute("aria-pressed", q === k)); drawNet(); });
+$("play").onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; $("play").setAttribute("aria-pressed", "false"); return; }
+  if (+slider.value >= 100) slider.value = 0;
+  $("play").textContent = "Pause"; $("play").setAttribute("aria-pressed", "true");
+  timer = setInterval(() => { slider.value = Math.min(100, +slider.value + 0.5); slider.oninput(); if (+slider.value >= 100) $("play").onclick(); }, 40);
+};
+drawNet();
+
+/* ---------- benchmarks ---------- */
+const pm = ["A", "A_peak", "B", "B_strong", "B_random", "A_budget", "C"].filter(has);
+const cm = ["SA", "KL", "spectral"];
+legend($("leg1"), [...pm, ...cm]);
+line($("ch-succ"), [...pm.map(m => ({label: LAB[m], color: css(COL[m]), x: sizes, y: sizes.map(N => meanAt(N, m))})),
+  ...cm.map(m => ({label: LAB[m], color: css(COL[m]), dash: DASH[m], w: 1.6, x: sizes, y: sizes.map(N => meanAt(N, m, true))}))],
+  {yd: [0, 1], dots: true, xname: "nodes N", xt: sizes, fmt: pct});
+const med = a => { const b = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); return b.length ? b[Math.floor((b.length - 1) / 2)] : null; };
+const ttsAt = (N, m, cpu) => med(S.instances.filter(i => i.N === N).map(i => cpu ? i.cpu[m].tts99 : i.photonic[m].tts99));
+const tm = ["A", "B", "C"], tc = ["exact", "SA", "KL"];
+legend($("leg2"), [...tm, ...tc]);
+line($("ch-tts"), [...tm.map(m => ({label: LAB[m], color: css(COL[m]), x: sizes, y: sizes.map(N => ttsAt(N, m))})),
+  ...tc.map(m => ({label: LAB[m], color: css(COL[m]), dash: DASH[m], w: 1.6, x: sizes, y: sizes.map(N => ttsAt(N, m, true))}))],
+  {log: true, dots: true, xname: "nodes N", xt: sizes, fmt: v => v.toExponential(1) + " s"});
+const sh = ["N", "states", ...pm.map(m => LAB[m]), "SA", "KL"];
+$("tbl-scale").innerHTML = `<thead><tr>${sh.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` + sizes.map(N => {
+  const st = S.instances.find(i => i.N === N).n_states;
+  return `<tr><td>${N}</td><td class="n">${st.toLocaleString()}</td>${pm.map(m => `<td class="n">${pct(meanAt(N, m))}</td>`).join("")}<td class="n">${pct(meanAt(N, "SA", true))}</td><td class="n">${pct(meanAt(N, "KL", true))}</td></tr>`; }).join("") + "</tbody>";
+
+/* ---------- noise ---------- */
+$("nN").textContent = D.noise.N;
+legend($("leg3"), ["A", "B", "C"]);
+const NL = {noise: "Optical noise σ", phase_err: "Coupler phase error (rad)", detuning_spread: "Resonance detuning spread (γ)", det_noise: "Detection noise", amp_err: "Coupler amplitude error"};
+const ng = $("noisegrid");
+ng.innerHTML = Object.keys(D.noise.sweeps).map(k => `<div class="card"><h3>${esc(NL[k] || k)}</h3><svg id="nz-${k}" height="170"></svg></div>`).join("");
+Object.entries(D.noise.sweeps).forEach(([k, v]) => line($("nz-" + k), ["A", "B", "C"].map(m => ({label: LAB[m], color: css(COL[m]), x: v.values.map((_, i) => i), y: v[m]})),
+  {yd: [0, 1], dots: true, xt: v.values.map((_, i) => i), xlab: i => String(v.values[i]), xname: NL[k] || k, fmt: pct}));
+
+/* ---------- overhead ---------- */
+const O = D.overhead;
+line($("ov1"), [{label: LAB.B, color: css("--B"), x: O.fb_interval.values, y: O.fb_interval.B}], {yd: [0, 1], dots: true, xlog: true, xt: O.fb_interval.values, xname: "feedback period (τ)", fmt: pct});
+line($("ov2"), [{label: LAB.C, color: css("--C"), x: O.switch_time.values, y: O.switch_time.C}], {yd: [0, 1], dots: true, xt: O.switch_time.values, xname: "settling time (τ)", fmt: pct});
+legend($("leg4"), ["C", "A_budget"]);
+line($("ov3"), [{label: LAB.C, color: css("--C"), x: O.budget.values, y: O.budget.C}, {label: "A on a coupler budget", color: css("--Ab"), x: O.budget.values, y: O.budget.A_budget}], {yd: [0, 1], dots: true, xt: O.budget.values, xname: "coupler fraction", fmt: pct});
+
+/* ---------- platforms ---------- */
+const P = D.platforms;
+const ph = ["Platform", "Variant", "Success", "Run time", "Energy per run", "of which static tuning", "TTS99", "ETS99"];
+let rows = P.rows.map(r => [r.platform, LAB[r.method], pct(r.success), fmt(r.t_run) + " s", fmt(r.e_total) + " J", pct(r.e_hold / r.e_total), fmt(r.tts99) + " s", fmt(r.ets99) + " J"]);
+["exact", "SA", "KL"].forEach(m => { const c = P.cpu[m]; rows.push(["CPU (Python, measured time; 15 W assumed)", LAB[m], pct(c.success), fmt(c.t_run) + " s", fmt(c.e_run) + " J", "—", fmt(c.tts99) + " s", fmt(c.ets99) + " J"]); });
+$("tbl-plat").innerHTML = `<thead><tr>${ph.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i > 1 ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+/* ---------- tuning ---------- */
+const T = D.tuning.grid, cfg = D.configs;
+const tr = Object.entries(T).map(([m, g]) => { const b = g.reduce((a, c) => c.score > a.score ? c : a, g[0]);
+  const c = cfg[m] || {}; return [LAB[m] || m, g.length, pct(b.score), `ξ=${c.xi}, p=${c.p_end}` + (c.adaptive ? `, η=${c.eta}, κ=${c.kappa}, β≤${c.beta_max}` : "") + (c.budget ? `, budget ${c.budget}` : "") + (c.rewrite ? `, rewrite every ${c.rewrite_interval}τ` : "")]; });
+$("tbl-tune").innerHTML = `<thead><tr><th>Variant</th><th>Grid points</th><th>Best tuning score</th><th>Selected parameters</th></tr></thead><tbody>${tr.map(r => `<tr>${r.map((c, i) => `<td class="${i === 1 || i === 2 ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+</script>
+</body>
+</html>
